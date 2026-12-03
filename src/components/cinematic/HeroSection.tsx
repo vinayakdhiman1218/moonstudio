@@ -9,10 +9,11 @@ import { Play } from "lucide-react";
 gsap.registerPlugin(ScrollTrigger);
 
 export function HeroSection() {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
   const sublineRef = useRef<HTMLParagraphElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const layersRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -20,8 +21,22 @@ export function HeroSection() {
     if (!container) return;
 
     const ctx = gsap.context(() => {
+      // Camera dolly-in: background layers parallax at different depths while
+      // the foreground content dollies slightly toward the viewer as you scroll.
       gsap.to(layersRef.current, {
-        y: (i: number) => -50 - i * 40,
+        yPercent: -18,
+        ease: "none",
+        scrollTrigger: {
+          trigger: container,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 1,
+        },
+      });
+
+      gsap.to(contentRef.current, {
+        y: 70,
+        scale: 1.04,
         ease: "none",
         scrollTrigger: {
           trigger: container,
@@ -33,8 +48,9 @@ export function HeroSection() {
 
       gsap.from(headlineRef.current, {
         clipPath: "polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)",
-        duration: 1.2,
-        ease: "power3.out",
+        y: 40,
+        duration: 1.4,
+        ease: "power4.out",
         scrollTrigger: {
           trigger: container,
           start: "top 70%",
@@ -44,7 +60,7 @@ export function HeroSection() {
       gsap.from(sublineRef.current, {
         y: 30,
         opacity: 0,
-        duration: 1,
+        duration: 1.1,
         ease: "power2.out",
         scrollTrigger: {
           trigger: container,
@@ -55,7 +71,7 @@ export function HeroSection() {
       gsap.from(buttonRef.current, {
         y: 30,
         opacity: 0,
-        duration: 0.8,
+        duration: 0.9,
         ease: "power2.out",
         scrollTrigger: {
           trigger: container,
@@ -72,13 +88,18 @@ export function HeroSection() {
       ref={containerRef}
       className="relative min-h-screen w-full bg-obsidian text-ivory overflow-hidden flex flex-col items-center justify-center pt-20 pb-32"
     >
+      {/* Multi-layer depth parallax backdrop */}
       <div ref={layersRef} className="absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_50%_40%,#1a1826_0%,#08090C_60%)]" />
-        <div className="absolute top-[20%] left-[10%] w-[40%] h-[40%] bg-violet/10 rounded-full blur-[140px]" />
-        <div className="absolute bottom-[20%] right-[10%] w-[50%] h-[30%] bg-blue/10 rounded-full blur-[140px]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,#141226_0%,#08090C_62%)]" />
+        <div className="absolute top-[22%] left-[12%] w-[42%] h-[42%] bg-violet/10 rounded-full blur-[150px]" />
+        <div className="absolute top-[38%] right-[8%] w-[34%] h-[34%] bg-blue/10 rounded-full blur-[130px]" />
+        {/* Lunar surface: warm glow hugging the bottom of the frame */}
+        <div className="absolute bottom-0 left-0 w-full h-[58%] bg-[radial-gradient(ellipse_at_bottom,rgba(157,134,255,0.16)_0%,rgba(16,18,24,0)_68%)]" />
+        {/* Atmospheric shadow for depth */}
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-obsidian/90" />
       </div>
 
-      <div className="relative z-10 text-center px-6 max-w-3xl">
+      <div ref={contentRef} className="relative z-10 text-center px-6 max-w-3xl">
         <span className="inline-block mb-6 px-4 py-1.5 rounded-full border border-white/10 bg-white/5 text-xs tracking-widest text-lunar/60 uppercase">
           Creative Release Workspace
         </span>

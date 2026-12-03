@@ -89,7 +89,7 @@ export function ScrollSections() {
           {FEATURES.map((feature) => (
             <div
               key={feature.title}
-              className="feature-reveal group relative p-8 rounded-lg border border-white/10 bg-midnight/30 transition-colors hover:border-white/20"
+              className="feature-reveal group relative p-8 rounded-md border border-white/10 bg-midnight/30 transition-colors hover:border-white/20"
             >
               <h3 className="font-display text-xl font-semibold text-ivory mb-3">
                 {feature.title}

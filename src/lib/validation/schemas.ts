@@ -29,3 +29,32 @@ export const generateRequestSchema = z.object({
 });
 
 export type GenerateRequest = z.infer<typeof generateRequestSchema>;
+
+/**
+ * Strict Zod schema for the AI-generated release content package.
+ *
+ * Enforces, for every field, the array item type, array length, and character
+ * limit required by the generation contract. Any deviation (including missing
+ * or truncated fields) causes validation to fail loudly rather than silently
+ * substituting sample content.
+ */
+export const generatedContentSchema = z.object({
+  youtubeTitles: z
+    .array(z.string().min(1).max(60))
+    .min(5)
+    .max(5),
+  youtubeDescription: z.string().min(1).max(4000),
+  youtubeHashtags: z.array(z.string().min(1).max(40)).min(8).max(12),
+  youtubeTags: z.array(z.string().min(1).max(50)).min(10).max(15),
+  shortDescription: z.string().min(1).max(200),
+  longDescription: z.string().min(1).max(1000),
+  instagramCaption: z.string().min(1).max(2500),
+  shortFormCaption: z.string().min(1).max(150),
+  thumbnailPrompt: z.string().min(1).max(1000),
+  thumbnailText: z.array(z.string().min(1).max(20)).min(3).max(3),
+  promotionalHooks: z.array(z.string().min(1).max(120)).min(5).max(5),
+  audiencePositioning: z.array(z.string().min(1).max(200)).min(3).max(3),
+  releaseChecklist: z.array(z.string().min(1).max(300)).min(8).max(10),
+});
+
+export type GeneratedContent = z.infer<typeof generatedContentSchema>;

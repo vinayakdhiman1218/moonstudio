@@ -58,6 +58,7 @@ Then edit `.env` and set, for example:
 ```
 AI_PROVIDER=gemini
 GEMINI_API_KEY=your_actual_key
+GEMINI_MODEL=gemini-3.8-flash
 ```
 
 If no provider key is configured, the app returns clearly labeled sample previews instead of live AI output.
@@ -80,6 +81,8 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run lint` | Run ESLint |
 | `npm test` | Run Vitest test suite |
 | `npm run test:watch` | Run Vitest in watch mode |
+| `npx playwright test` | Run Playwright end-to-end tests |
+| `npx k6 run k6/load.js` | Run k6 load script (mock provider) |
 
 ## Project Structure
 

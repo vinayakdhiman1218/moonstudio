@@ -3,6 +3,8 @@ import {
   createProvider,
   resolveProviderName,
   isAIConfigured,
+  parseAndValidateAIOutput,
+  AIOutputValidationError,
 } from "./provider";
 import type { ReleaseInput } from "@/lib/validation/schemas";
 
@@ -104,5 +106,64 @@ describe("createProvider (sample mode)", () => {
   it("incorporates the project name into sample content", async () => {
     const result = await createProvider("gemini").generate(input);
     expect(result.content.youtubeTitles.join(" ")).toContain("Neon Echoes");
+  });
+});
+
+describe("parseAndValidateAIOutput", () => {
+  const validPayload = {
+    youtubeTitles: [
+      "Neon Echoes — Official Music Video",
+      "Lunar Rider: A New Music Video",
+      "Watch Neon Echoes Now",
+      "Lunar Rider — Music Video Trailer",
+      "Behind Neon Echoes",
+    ],
+    youtubeDescription: "Experience Neon Echoes, a music video about the lunar rider. Melancholic and synthwave-inspired.",
+    youtubeHashtags: ["moonstudio", "creative", "music", "film", "anime", "release", "ai", "nightride"],
+    youtubeTags: ["Neon Echoes", "lunar rider", "synthwave", "music video", "retrowave", "neon", "night", "rider", "echo", "desert"],
+    shortDescription: "Neon Echoes: a music video about the lunar rider.",
+    longDescription: "A music video titled Neon Echoes exploring the lunar rider crossing a desert.",
+    instagramCaption: "✨ Introducing Neon Echoes — a new music video. Lunar vibes only. #moonstudio #creative",
+    shortFormCaption: "Watch Neon Echoes — Lunar Rider.",
+    thumbnailPrompt: "Cinematic thumbnail for Neon Echoes, music video, melancholic atmosphere.",
+    thumbnailText: ["Neon Echoes", "Lunar Rider", "Watch Now"],
+    promotionalHooks: ["Discover Neon Echoes", "Experience the rider", "A new music video", "The rider awakens", "One night. One desert."],
+    audiencePositioning: ["For fans of synthwave", "For night riders", "For dreamers of the lunar desert"],
+    releaseChecklist: [
+      "Finalize artwork",
+      "Write description",
+      "Add hashtags",
+      "Schedule upload",
+      "Share on social",
+      "Secure license",
+      "Edit captions",
+      "Publish",
+    ],
+  };
+
+  it("accepts strictly valid AI JSON and returns typed content", () => {
+    const content = parseAndValidateAIOutput(JSON.stringify(validPayload));
+    expect(content.youtubeTitles).toHaveLength(5);
+    expect(content.youtubeHashtags).toHaveLength(8);
+  });
+
+  it("strips markdown code fences before parsing", () => {
+    const content = parseAndValidateAIOutput(`\`\`\`json\n${JSON.stringify(validPayload)}\n\`\`\``);
+    expect(content.youtubeTitles).toHaveLength(5);
+  });
+
+  it("throws AIOutputValidationError on malformed JSON instead of falling back to sample", () => {
+    expect(() => parseAndValidateAIOutput("not json at all")).toThrow(AIOutputValidationError);
+  });
+
+  it("throws AIOutputValidationError on JSON that fails strict schema constraints", () => {
+    // Only 2 titles provided -> strict min(5) violated.
+    const invalid = { ...validPayload, youtubeTitles: validPayload.youtubeTitles.slice(0, 2) };
+    expect(() => parseAndValidateAIOutput(JSON.stringify(invalid))).toThrow(AIOutputValidationError);
+  });
+
+  it("throws AIOutputValidationError on truncated JSON", () => {
+    const truncated = JSON.stringify(validPayload).slice(0, 40);
+    expect(() => parseAndValidateAIOutput(truncated)).toThrow(AIOutputValidationError);
   });
 });

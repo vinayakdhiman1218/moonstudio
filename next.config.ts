@@ -1,34 +1,9 @@
 import type { NextConfig } from "next";
 
 /**
- * Content-Security-Policy.
- *
- * - Next.js injects inline bootstrap/hydration scripts and inline styles, so
- *   'unsafe-inline' is required for scripts and styles without a nonce setup.
- * - Turbopack's dev runtime requires 'unsafe-eval'; it is omitted in production.
- * - connect-src allows same-origin API calls; AI provider calls happen
- *   server-side and are not subject to the browser CSP.
+ * Content-Security-Policy is set by the middleware (src/middleware.ts) with a
+ * per-request nonce for scripts. Static security headers are applied here.
  */
-function buildCsp(isDev: boolean): string {
-  const scriptSrc = isDev
-    ? "'self' 'unsafe-inline' 'unsafe-eval'"
-    : "'self' 'unsafe-inline'";
-
-  return [
-    "default-src 'self'",
-    `script-src ${scriptSrc}`,
-    "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
-    "font-src 'self' data:",
-    "connect-src 'self'",
-    "media-src 'self' blob:",
-    "object-src 'none'",
-    "base-uri 'self'",
-    "form-action 'self'",
-    "frame-ancestors 'none'",
-  ].join("; ");
-}
-
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
@@ -41,12 +16,10 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    const isDev = process.env.NODE_ENV !== "production";
     return [
       {
         source: "/(.*)",
         headers: [
-          { key: "Content-Security-Policy", value: buildCsp(isDev) },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
