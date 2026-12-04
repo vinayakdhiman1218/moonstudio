@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { ArrowLeft, RefreshCw } from "lucide-react";
+import { Orbit } from "lucide-react";
 import Link from "next/link";
 import { ReleaseInputPanel } from "@/components/workspace/ReleaseInputPanel";
 import { ReleaseOutput } from "@/components/workspace/ReleaseOutput";
@@ -47,6 +47,7 @@ export default function WorkspacePage() {
         if (!res.ok) throw new Error("Regeneration failed");
         const data = await res.json();
         if (!data.success) throw new Error(data.error || "Regeneration failed");
+        if (data.isSample) setIsSample(true);
         setContent((prev) => {
           if (!prev) return prev;
           return { ...prev, [section]: data.content[section] };
@@ -57,7 +58,7 @@ export default function WorkspacePage() {
             updateRelease(editingReleaseId, {
               ...current.content,
               [section]: data.content[section],
-            });
+            }, Boolean(current.isSample || data.isSample));
           }
         }
       } catch (err) {
@@ -92,7 +93,7 @@ export default function WorkspacePage() {
       setContent(data.content);
       setIsSample(Boolean(data.isSample));
 
-      const release = addRelease(formInput, data.content);
+      const release = addRelease(formInput, data.content, Boolean(data.isSample));
       setEditingReleaseId(release.id);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Generation failed");
@@ -148,31 +149,20 @@ export default function WorkspacePage() {
     if (!release) return;
     setInput(release.input);
     setContent(release.content);
-    setIsSample(false);
+    setIsSample(Boolean(release.isSample));
     setEditingReleaseId(id);
     setError(null);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0 });
   }, [getReleaseById]);
 
-  if (loading) {
-    return (
-      <div className="flex h-screen items-center justify-center text-lunar/50">
-        Loading workspace…
-      </div>
-    );
-  }
+  if (loading) return <p role="status">Loading workspace…</p>;
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden">
-      <div className="flex-1 overflow-y-auto bg-obsidian">
-        <header className="sticky top-0 z-20 bg-obsidian/80 backdrop-blur border-b border-white/10 px-6 py-4 flex items-center gap-3">
-          <Link
-            href="/"
-            className="text-lunar/60 hover:text-ivory transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </Link>
-          <h1 className="font-display font-semibold text-ivory">Studio</h1>
+    <div>
+      <div>
+        <header className="studio-bar">
+          <Link href="/" className="wordmark"><Orbit aria-hidden="true"/>MoonStudio</Link>
+          <nav aria-label="Workspace"><Link href="/workspace/history">History</Link><Link href="/workspace/settings">Settings</Link></nav>
           {editingReleaseId && (
             <button
               onClick={() => {
@@ -188,6 +178,7 @@ export default function WorkspacePage() {
         </header>
 
         <main className="max-w-6xl mx-auto px-6 py-8">
+          <p className="slug">Production workspace</p><h1 className="studio-heading">Idea <i>Machine.</i></h1>
           {error && (
             <div className="rounded-lg border border-red-500/30 bg-red-500/5 p-4 mb-6 flex items-center gap-3">
               <span className="text-red-400">{error}</span>
@@ -201,13 +192,15 @@ export default function WorkspacePage() {
           )}
 
           <div className="grid lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-4 order-2 lg:order-1">
+            <div className="lg:col-span-7 min-w-0">
               <ReleaseInputPanel
                 onGenerate={handleGenerate}
                 generating={generating}
-                exampleData={EXAMPLE_INPUT}
+                key={editingReleaseId ?? "new"}
+                exampleData={input}
               />
 
+              {content && <a className="ticket lg:hidden" href="#release-output">View release package ↓</a>}
               <div className="mt-6 rounded-lg border border-white/10 bg-midnight/30 p-4">
                 <h3 className="text-xs font-semibold text-lunar/70 uppercase tracking-wider mb-3">
                   Release history
@@ -237,7 +230,7 @@ export default function WorkspacePage() {
               </div>
             </div>
 
-            <div className="lg:col-span-8 order-1 lg:order-2">
+            <div id="release-output" className="lg:col-span-5 min-w-0">
               {content ? (
                 <ReleaseOutput
                   content={content}
@@ -249,13 +242,12 @@ export default function WorkspacePage() {
                   generating={generating}
                 />
               ) : (
-                <div className="rounded-lg border border-white/10 bg-midnight/30 h-[600px] flex flex-col items-center justify-center text-center p-8">
-                  <RefreshCw className="w-10 h-10 text-lunar/30 mb-3" />
+                <div className="packing"><span className="slug">Release package</span>
                   <h3 className="text-sm font-medium text-ivory mb-2">
                     Generate your first release
                   </h3>
                   <p className="text-xs text-lunar/50 max-w-xs">
-                    Fill in the brief on the left and generate a release-ready marketing package.
+                    Your titles, description and hashtags will appear here.
                   </p>
                 </div>
               )}

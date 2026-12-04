@@ -24,10 +24,11 @@ export function useReleases() {
   }, []);
 
   const addRelease = useCallback(
-    (input: ReleaseInput, content: GeneratedContent): StoredRelease => {
+    (input: ReleaseInput, content: GeneratedContent, isSample: boolean): StoredRelease => {
       const now = new Date().toISOString();
       const release: StoredRelease = {
         id: generateId(),
+        isSample,
         input,
         content,
         createdAt: now,
@@ -41,11 +42,11 @@ export function useReleases() {
   );
 
   const updateRelease = useCallback(
-    (id: string, content: GeneratedContent) => {
+    (id: string, content: GeneratedContent, isSample?: boolean) => {
       const now = new Date().toISOString();
       setReleases((prev) => {
         const next = prev.map((r) =>
-          r.id === id ? { ...r, content, updatedAt: now } : r
+          r.id === id ? { ...r, content, isSample: isSample ?? r.isSample, updatedAt: now } : r
         );
         next.forEach((r) => saveRelease(r));
         return next;

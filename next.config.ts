@@ -5,8 +5,6 @@ import type { NextConfig } from "next";
  * per-request nonce for scripts. Static security headers are applied here.
  */
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
   turbopack: {
     rules: {
       "*.css": {

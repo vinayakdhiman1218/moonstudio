@@ -53,16 +53,16 @@ export function ReleaseOutput({
   onExport,
   generating,
 }: ReleaseOutputProps) {
-  const [edited, setEdited] = useState<GeneratedContent>(content);
+  const edited = content;
   const [copied, setCopied] = useState<string | null>(null);
   const [editingKey, setEditingKey] = useState<keyof GeneratedContent | null>(
     null
   );
   const [editValue, setEditValue] = useState("");
 
-  const copyToClipboard = useCallback(async (text: string) => {
+  const copyToClipboard = useCallback(async (text: string, key: string) => {
     await navigator.clipboard.writeText(text);
-    setCopied(text);
+    setCopied(key);
     setTimeout(() => setCopied(null), 1500);
   }, []);
 
@@ -70,14 +70,14 @@ export function ReleaseOutput({
     (key: keyof GeneratedContent) => {
       const value = edited[key];
       const text = Array.isArray(value) ? value.join("\n") : value;
-      copyToClipboard(text);
+      copyToClipboard(text, key);
     },
     [edited, copyToClipboard]
   );
 
   const copyPackage = useCallback(() => {
     const packageText = buildPackageText(edited, input);
-    copyToClipboard(packageText);
+    copyToClipboard(packageText, "package");
   }, [edited, input, copyToClipboard]);
 
   const startEdit = useCallback((key: keyof GeneratedContent) => {
@@ -97,7 +97,6 @@ export function ReleaseOutput({
     // editingKey narrows at runtime via instanceof above, so a Record cast
     // avoids the TS indexed-access intersection quirk on GeneratedContent.
     (next as unknown as Record<string, string | string[]>)[editingKey] = value;
-    setEdited(next);
     onUpdateContent(next);
     setEditingKey(null);
   }, [edited, editingKey, editValue, onUpdateContent]);
@@ -131,7 +130,7 @@ export function ReleaseOutput({
         </div>
       )}
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4">
         {SECTIONS.map((section) => {
           const key = section.key;
           const isEditing = editingKey === key;
@@ -168,6 +167,7 @@ export function ReleaseOutput({
                       <Button
                         size="sm"
                         variant="outline"
+                        aria-label={`Copy ${section.label}`}
                         onClick={() => copySection(key)}
                         className="h-8 px-2"
                         disabled={generating}
@@ -181,6 +181,7 @@ export function ReleaseOutput({
                       <Button
                         size="sm"
                         variant="outline"
+                        aria-label={`Edit ${section.label}`}
                         onClick={() => startEdit(key)}
                         className="h-8 px-2"
                         disabled={generating}
@@ -190,6 +191,7 @@ export function ReleaseOutput({
                       <Button
                         size="sm"
                         variant="outline"
+                        aria-label={`Regenerate ${section.label}`}
                         onClick={() => regenerateSection(key)}
                         className="h-8 px-2"
                         disabled={generating}
@@ -203,6 +205,7 @@ export function ReleaseOutput({
               <CardContent className="p-4 pt-2 flex-1">
                 {isEditing ? (
                   <textarea
+                    aria-label={`Edit ${section.label} text`}
                     value={editValue}
                     onChange={(e) => setEditValue(e.target.value)}
                     className="w-full h-24 resize-none border-none bg-transparent text-ivory text-sm leading-relaxed focus:outline-none placeholder-text-lunar/40"
@@ -229,14 +232,14 @@ export function ReleaseOutput({
         })}
       </div>
 
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/10 pt-6">
+      <div className="flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-6">
         <div className="flex items-center gap-3 text-xs text-lunar/50">
           <span>Content type:</span>
           <Badge>{input.contentType.replace(/_/g, " ")}</Badge>
           <span>•</span>
           <span>Language: {input.language}</span>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Button variant="outline" onClick={() => onExport("txt")} disabled={generating}>
             <FileText className="w-4 h-4 mr-2" /> Export TXT
           </Button>
@@ -280,8 +283,6 @@ export function ReleaseOutput({
               </div>
               <div className="flex items-center gap-1">
                 <span className="text-[10px] text-lunar/50">MoonStudio</span>
-                <span className="text-[10px] text-lunar/50">12K views</span>
-                <span className="text-[10px] text-lunar/50">• 2 days ago</span>
               </div>
               <p className="text-[11px] text-lunar/50 mt-1 line-clamp-2">
                 {edited.shortDescription}

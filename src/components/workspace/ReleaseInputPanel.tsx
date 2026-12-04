@@ -53,10 +53,10 @@ export function ReleaseInputPanel({
 
   return (
     <Card padded>
-      <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6 mb-6">
+      <div className="flex flex-col xl:flex-row xl:items-start xl:justify-between gap-6 mb-6">
         <div>
           <h2 className="font-display text-xl font-semibold text-ivory mb-2">
-            New Release
+            Creative brief
           </h2>
           <p className="text-sm text-lunar/60">
             Describe your creative project to generate a release-ready
@@ -86,7 +86,7 @@ export function ReleaseInputPanel({
       </div>
 
       <form id="release-form" onSubmit={handleSubmit} className="space-y-5">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
           <div className="lg:col-span-2">
             <Input
               id="projectName"
@@ -128,7 +128,7 @@ export function ReleaseInputPanel({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
           <Input
             id="genre"
             label="Genre"
@@ -165,7 +165,7 @@ export function ReleaseInputPanel({
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
           <Input
             id="creativeTone"
             label="Creative tone"

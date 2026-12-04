@@ -107,7 +107,7 @@ export default function SettingsPage() {
       <div className="flex-1 overflow-y-auto bg-obsidian">
         <header className="sticky top-0 z-20 bg-obsidian/80 backdrop-blur border-b border-white/10 px-6 py-4 flex items-center gap-3">
           <Link
-            href="/workspace"
+            aria-label="Back to Idea Machine" href="/workspace"
             className="text-lunar/60 hover:text-ivory transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />

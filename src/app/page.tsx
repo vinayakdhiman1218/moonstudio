@@ -1,54 +1,17 @@
-"use client";
-
-import { useState } from "react";
-import { OpeningSequence } from "@/components/cinematic/OpeningSequence";
-import { HeroSection } from "@/components/cinematic/HeroSection";
-import { ScrollSections } from "@/components/cinematic/ScrollSections";
-import { Navigation } from "@/components/ui/navigation";
+import Link from "next/link";
+import { ArrowDown, ArrowUpRight, Orbit } from "lucide-react";
 
 export default function LandingPage() {
-  const [openingComplete, setOpeningComplete] = useState(false);
-
-  const handleSkip = () => {
-    setOpeningComplete(true);
-  };
-
-  return (
-    <div className="relative min-h-screen bg-obsidian text-ivory selection:bg-violet selection:text-obsidian">
-      <Navigation />
-
-      {!openingComplete && (
-        <OpeningSequence onComplete={() => setOpeningComplete(true)} skip={handleSkip} />
-      )}
-
-      <main className="relative z-10">
-        <HeroSection />
-        <ScrollSections />
-
-        <section
-          id="workspace-link"
-          className="relative w-full bg-ivory text-obsidian py-24 md:py-36 overflow-hidden"
-        >
-          <div className="absolute inset-0 -z-10 overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_50%_-20%,#9D86FF_25%,transparent_60%)]" />
-          </div>
-          <div className="max-w-5xl mx-auto px-6 text-center">
-            <h2 className="font-display text-3xl md:text-5xl font-light mb-6 tracking-tight">
-              Enter the studio
-            </h2>
-            <p className="text-obsidian/60 mb-10 max-w-xl mx-auto text-sm md:text-base">
-              Describe your song, music video, short film, or anime production
-              and generate a complete release-ready marketing package.
-            </p>
-            <a
-              href="/workspace"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-md bg-obsidian text-ivory font-medium hover:bg-midnight transition-colors"
-            >
-              Open Workspace <span aria-hidden="true">→</span>
-            </a>
-          </div>
-        </section>
-      </main>
-    </div>
-  );
+  return <main className="premiere">
+    <header className="mast"><Link href="/" className="wordmark"><Orbit aria-hidden="true"/>MoonStudio</Link><nav aria-label="Studio"><Link href="/workspace/history">History</Link><Link href="/workspace">Workspace ↗</Link></nav></header>
+    <section className="poster">
+      <div className="landscape" aria-hidden="true"><div className="sun"/><div className="ridge far"/><div className="ridge near"/></div>
+      <div className="poster-copy"><p className="slug">A release tool for film &amp; music</p><h1>Idea<br/><em>Machine.</em></h1>
+      <p className="deck">Give your song or short film a title, a description and the words to send it out into the world.</p>
+      <Link className="ticket" href="/workspace">Open Idea Machine <ArrowUpRight size={18}/></Link></div>
+      <a className="reel-link" href="#release"><ArrowDown size={16}/> Explore the release</a>
+    </section>
+    <section className="bill" id="release"><div><p className="slug">Inside the release</p><h2>The final<br/><em>cut.</em></h2></div>
+    <div className="credits">{[["YouTube titles","Explore different angles on the same idea."],["Description","Turn the mood and story of your project into release copy."],["Hashtags","Pull out the themes that connect your work to its audience."]].map(([title,copy])=><article key={title}><h3>{title}</h3><p>{copy}</p></article>)}<Link className="ticket" href="/workspace">Start a brief <ArrowUpRight size={18}/></Link></div></section>
+  </main>;
 }

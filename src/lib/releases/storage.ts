@@ -14,6 +14,7 @@ export interface StoredRelease {
   id: string;
   input: ReleaseInput;
   content: GeneratedContent;
+  isSample?: boolean;
   createdAt: string;
   updatedAt: string;
 }
